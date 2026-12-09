@@ -1,0 +1,2 @@
+# uv 0.13.4+ removes the compromised emSign CA (GHSA-hq85-5cpj-mr62).
+uv==0.13.13
