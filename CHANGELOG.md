@@ -1,10 +1,20 @@
 Unreleased
 ==========
 
+Version 3.0.1
+=============
+
+Released on 2026-12-10.
+
 Security
 --------
 
 * Updated the Docker build tool uv to remove trust in the compromised emSign CA (GHSA-hq85-5cpj-mr62).
+
+Compatibility
+-------------
+
+* Test Python 3.15 in CI and declare it as a supported Python version.
 
 Version 3.0.0
 =============
