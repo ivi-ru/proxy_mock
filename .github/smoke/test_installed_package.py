@@ -5,7 +5,6 @@ a module missing from the wheel, an entry point that is not registered, a consol
 does not start. This file is run against an installed wheel in a clean virtualenv.
 """
 
-import shutil
 import subprocess
 import sys
 from importlib.metadata import version
@@ -29,14 +28,22 @@ def test_removed_dependencies_are_not_installed():
 
 
 def _console_script() -> str:
-    """The installed script, found without relying on the virtualenv being activated."""
-    found = shutil.which("proxy-mock")
-    if found:
-        return found
+    """Find the script belonging to this interpreter, not a different one on PATH."""
+    directory = Path(sys.executable).parent
+    for name in ("proxy-mock", "proxy-mock.exe", "proxy-mock.cmd"):
+        candidate = directory / name
+        if candidate.is_file():
+            return str(candidate)
+    raise AssertionError(f"the console script was not installed in {directory}")
 
-    candidate = Path(sys.executable).parent / "proxy-mock"
-    assert candidate.exists(), f"the console script was not installed at {candidate}"
-    return str(candidate)
+
+def test_console_script_ignores_other_path_entries(monkeypatch, tmp_path):
+    other = tmp_path / "proxy-mock"
+    other.write_text("not the installed script")
+    other.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path))
+
+    assert Path(_console_script()).parent.resolve() == Path(sys.executable).parent.resolve()
 
 
 def test_console_script_reports_a_version():

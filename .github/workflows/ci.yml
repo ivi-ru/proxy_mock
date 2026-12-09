@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -137,6 +137,20 @@ jobs:
           done
           docker logs proxy_mock
           docker stop proxy_mock
+          exit 1
+
+      - name: Build and verify the image on Python 3.15
+        run: |
+          docker build --build-arg PYTHON_VERSION=3.15-slim -t proxy_mock:py315 .
+          docker run -d --rm --name proxy_mock_py315 -p 5000:5000 proxy_mock:py315
+          trap 'docker rm -f proxy_mock_py315 >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/__admin > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs proxy_mock_py315
           exit 1
 
       - name: Verify the container-to-container example

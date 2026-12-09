@@ -24,7 +24,7 @@ Optionally, install the hooks so formatting never reaches CI:
 uv run --extra server pre-commit install
 ```
 
-Python 3.11 or newer is required. CI runs the test suite on 3.11, 3.12, 3.13 and 3.14.
+Python 3.11 or newer is required. CI runs the test suite on 3.11, 3.12, 3.13, 3.14 and 3.15.
 
 ---
 
