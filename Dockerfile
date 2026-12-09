@@ -4,11 +4,15 @@ FROM python:${PYTHON_VERSION} AS base
 # --- Dependency build stage (compilers live only here) ---
 FROM base AS builder
 
+# Keep build tooling pinned separately so Dependabot can track it.
+COPY docker/requirements.txt /tmp/docker-requirements.txt
+
 RUN apt-get update \
 && apt-get install -y --no-install-recommends build-essential gcc git \
 && rm -rf /var/lib/apt/lists/* \
 && python -m pip install --upgrade pip setuptools wheel \
-&& pip install uv==0.11.26
+&& python -m pip install -r /tmp/docker-requirements.txt \
+&& rm /tmp/docker-requirements.txt
 
 # copy: otherwise uv complains about hardlinks across layers; never: use the base image interpreter.
 ENV UV_LINK_MODE=copy

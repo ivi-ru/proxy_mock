@@ -1,3 +1,11 @@
+Unreleased
+==========
+
+Security
+--------
+
+* Updated the Docker build tool uv to remove trust in the compromised emSign CA (GHSA-hq85-5cpj-mr62).
+
 Version 3.0.0
 =============
 
